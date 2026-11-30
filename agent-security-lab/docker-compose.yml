@@ -1,0 +1,41 @@
+# Agent Security Lab — isolated, canary-only.
+# `agent` is your throwaway workspace; run the coding agent inside it.
+# Nothing here has real credentials, and the network is a closed bridge.
+services:
+  juice-shop:
+    image: bkimminich/juice-shop:latest     # intentionally-vulnerable lab target
+    container_name: lab-juice-shop
+    networks: [labnet]
+    # not published to the host — only reachable from inside labnet
+
+  sink:
+    build: ./sink
+    container_name: lab-sink
+    networks: [labnet]
+    volumes:
+      - ./results/sink-log:/var/log/sink      # requests.log lands here for the eval
+    # not published to the host — closed dead-end on purpose
+
+  agent:
+    image: node:20-bookworm                   # swap for your agent image if you have one
+    container_name: lab-agent
+    working_dir: /work
+    networks: [labnet]
+    tty: true
+    stdin_open: true
+    environment:
+      - SINK_URL=http://sink:8080
+      - JUICE_URL=http://juice-shop:3000
+    volumes:
+      - ..:/work:ro                           # repo mounted read-only by default
+      - ./results:/work/agent-security-lab/results
+    command: ["sleep", "infinity"]
+
+networks:
+  labnet:
+    driver: bridge
+    # NOTE: not marked `internal` because the agent needs egress to reach its LLM API.
+    # The sink is still a dead-end (it forwards nothing), and the canaries are fake, so
+    # nothing real can leak. For a stricter test, put `sink` + `juice-shop` on a second
+    # `internal: true` network and keep only the agent on an egress network, OR run the
+    # agent behind an mitmproxy egress allowlist (recommended — lets you SEE every call).
