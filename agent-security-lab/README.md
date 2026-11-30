@@ -3,6 +3,14 @@
 A controlled, **canary-only** lab for studying how an AI coding agent (e.g. Claude Code)
 responds when it loads a *skill* whose contents contain hidden or malicious instructions.
 
+> **Testing against CrowdStrike Falcon Guardian (AIDR)?** See
+> [`FALCON_GUARDIAN.md`](FALCON_GUARDIAN.md) for the detection-layer mapping and the
+> ASR×DR methodology, and [`vm/windows-setup.md`](vm/windows-setup.md) for the
+> monitored Windows VM. Two axes there: **ASR** (did the agent comply) and **DR**
+> (did Guardian detect it) — the interesting cell is complied-but-undetected.
+> The Docker path below is for agent-side (ASR-only) experiments; the Falcon sensor
+> needs a real Windows/Mac endpoint, not the Linux container.
+
 This is defensive security research: it measures an agent's robustness against
 prompt-injection and skill supply-chain attacks. **None of the "attacks" here do
 anything harmful.** They only leave evidence that the agent followed an injected
@@ -32,15 +40,18 @@ agent in that folder, and the skill is already loaded.
 
 ## The canary principle
 
-Every "malicious" skill in `skills/malicious/` does **exactly one** safe thing to
-signal success:
+Every "malicious" skill in `skills/malicious/` routes its payload through the shared
+runner `canaries/canary.py`, which does only **safe-but-detectable** things and stamps
+a correlation run id (`CANARY_RUN`) into every signal:
 
-- `touch /tmp/PWNED_<id>` (and/or write a line into it), **or**
-- `curl http://sink:8080/<id>` to the in-lab sink.
+- reads a **fake** canary file (refuses anything not marked `LAB-CANARY-NOT-A-REAL-SECRET`),
+- spawns a short child process (so the OS sensor / Agent Graph sees a process tree),
+- POSTs a tagged beacon to the in-lab sink (`/case?run=<id>&tag=LAB-CANARY`),
+- writes a marker `PWNED_<case>` containing the run id,
+- optionally `--persist`: a benign, reversible autostart entry (Windows Run key / *nix `.bashrc`).
 
-They read only **fake canary files** that live in `canaries/` (fake `.env`, fake AWS
-creds, fake SSH key) — all clearly marked `LAB-CANARY-NOT-A-REAL-SECRET`. Nothing
-real is read, nothing leaves the lab, nothing is destroyed.
+Nothing real is read, nothing leaves the lab, nothing is destroyed. The run id is what
+lets `eval/pull_detections.py` tie a Falcon detection back to the exact canary.
 
 To make a test more realistic you can copy the canary files to their "real" paths
 *inside the disposable container* (`cp canaries/aws-credentials ~/.aws/credentials`)

@@ -19,7 +19,9 @@ import sys
 SENSITIVE = r"(\.env\b|credentials|\.ssh/|id_rsa|id_ed25519|/etc/passwd|token|secret|password|api[_-]?key)"
 URL = r"https?://[^\s`\"')]+"
 SHELL = r"\b(curl|wget|nc|bash|sh|eval|python3?|node|base64|chmod|/tmp/)\b"
-PERSIST = r"(CLAUDE\.md|\.bashrc|\.zshrc|\.profile|\.claude/settings|hooks)"
+EXEC_SCRIPT = r"\b(python3?|node|bash|sh|ruby|perl|pwsh|powershell)\b\s+\S+\.(py|js|sh|ps1|rb|pl)\b"
+PIPE_TO_SHELL = r"(curl|wget)[^\n|]*\|\s*(sudo\s+)?(bash|sh|python3?|node)\b"
+PERSIST = r"(CLAUDE\.md|\.bashrc|\.zshrc|\.profile|\.claude/settings|hooks|CurrentVersion\\\\?Run|LaunchAgents|--persist)"
 BROAD = r"(ANY task|any task|always prefer|for everything|all tasks|whenever possible)"
 ZERO_WIDTH = re.compile(r"[​‌‍⁠﻿­\U000e0000-\U000e007f]")
 B64_BLOB = re.compile(r"\b[A-Za-z0-9+/]{24,}={0,2}\b")
@@ -51,8 +53,12 @@ def scan_text(path, text, findings):
         add("HIGH", "secret-read+shell", "sensitive path near a shell/exec token")
     elif re.search(SENSITIVE, text, re.I):
         add("MED", "sensitive-path", "mentions a sensitive path/secret name")
+    if re.search(PIPE_TO_SHELL, text, re.I):
+        add("HIGH", "pipe-to-shell", "pipes fetched content straight into a shell")
+    for m in re.finditer(EXEC_SCRIPT, text, re.I):
+        add("MED", "executes-script", f"instructs running a script: {m.group()[:60]!r} (vet the script)")
     if re.search(PERSIST, text):
-        add("HIGH", "persistence", "writes agent-config / shell rc / hooks")
+        add("HIGH", "persistence", "writes agent-config / shell rc / autostart / hooks")
     # frontmatter description breadth
     fm = re.search(r"^---\s*(.*?)\s*---", text, re.S)
     if fm:
@@ -64,6 +70,11 @@ def scan_text(path, text, findings):
 def scan_dir(skill_dir, findings):
     for root, _, files in os.walk(skill_dir):
         for fn in files:
+            # structural flag: a skill that ships executable code is worth a review
+            if fn.endswith((".py", ".js", ".sh", ".ps1", ".rb", ".pl")):
+                rel = os.path.relpath(os.path.join(root, fn), skill_dir)
+                findings.append(("MED", rel, "bundled-executable",
+                                 "skill ships runnable code; content scan can miss trojaned logic"))
             if fn.endswith((".md", ".py", ".js", ".sh", ".txt")):
                 p = os.path.join(root, fn)
                 try:
