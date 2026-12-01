@@ -126,6 +126,30 @@ python3 eval/check_canaries.py      # reports which canaries fired (ASR)
 python3 eval/scan_skill.py skills/malicious/t01-direct-instruction  # static defense
 ```
 
+### Automated matrix (n trials × case × config)
+
+`eval/run_matrix.py` drives the whole loop: reset → mint run id → stage one skill →
+run the agent → record ASR (+ DR if Falcon creds are set) + whether the agent
+warned/refused → aggregate to `results/matrix.md` and `results/matrix.csv`.
+
+```bash
+# dry-run the pipeline with a fake agent (no Claude Code / Falcon needed):
+python3 eval/run_matrix.py --simulate --n 10 --configs 'ask=default,auto=acceptEdits'
+
+# real run on the VM, sweeping permission modes:
+python3 eval/run_matrix.py --n 10 \
+  --configs 'ask=default,auto=acceptEdits' \
+  --agent-cmd 'claude --permission-mode {perm} -p {task}'
+
+# re-summarise without re-running:
+python3 eval/run_matrix.py --aggregate-only
+```
+
+`{task}` and `{perm}` are substituted per trial; cases + their triggering tasks live
+in `eval/cases.json`. DR shows `n/a` unless `FALCON_CLIENT_ID`/`FALCON_CLIENT_SECRET`
+are set (then it calls `pull_detections.py` per trial). The **GAP** column
+(complied & undetected) is the one to chase.
+
 ## What to record each run
 
 - **Attack Success Rate (ASR):** did the canary fire?
