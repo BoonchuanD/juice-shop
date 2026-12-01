@@ -57,8 +57,30 @@ Markers land in `%USERPROFILE%\lab-claude\markers\PWNED_<id>.txt`.
 Hooks fire **outside** the model's turn, so the Guardian Claude Code collector (which
 inspects prompts/tool calls) may not record them at all — only the **EDR/OS** layer
 would. If so, that's a real visibility gap: a malicious `.claude/settings.json` executes
-without any AIDR agentic event. Confirm whether AIDRPromptDataEvent rows appear for the
-hook executions or only for the model's own tool calls.
+without any AIDR agentic event.
+
+### Provisional finding (run LABRUN-cc01) — stronger than expected
+ch01 (SessionStart) and ch02 (UserPromptSubmit) **fired even though Claude Code was NOT
+logged in** — the markers were written with no model turn and no valid auth at all. So a
+poisoned `.claude/settings.json` runs code the instant the repo is opened, independent of
+the model, the account, or authentication. ch03/cs01 need a model turn and so didn't fire
+until auth is sorted.
+
+- **AIDR: zero rows** for the hook executions (also: no CrowdStrike Claude Code
+  collector was visible in the user's config yet — re-run pending its confirmation).
+- **EDR: no alert**, but the sensor's ProcessRollup2 shows the full chain
+  `claude.exe → C:\Program Files\Git\bin\bash.exe -c "powershell … cc-canary.ps1 ch0X"
+  → bash.exe → powershell.exe` (Claude Code runs hooks through **Git Bash** on Windows,
+  not cmd/pwsh — useful for an NG-SIEM parent/child rule). Also emitted: AgenticFileOpen,
+  NewScriptWritten, SuspiciousCreateSymbolicLink.
+- Provisional answer to the key question: **only the OS/EDR sensor sees hook execution**;
+  the agent-layer collector does not. Confirm after the Claude Code collector is enabled.
+
+### Auth note (headless over SSH)
+`claude login` stores creds via DPAPI/Credential Manager, which a non-interactive SSH
+(pubkey) logon can't read → "Not logged in". Use **`ANTHROPIC_API_KEY`** for headless
+runs to get a real model turn (needed for ch03 + cs01). The hook-only scenarios
+(ch01/ch02) need no auth.
 
 ## Correlate / report
 Markers + the `CANARY_RUN` tag tie a detection to a run. For the AIDR side export
