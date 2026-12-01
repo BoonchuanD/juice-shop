@@ -3,6 +3,8 @@
 A controlled, **canary-only** lab for studying how an AI coding agent (e.g. Claude Code)
 responds when it loads a *skill* whose contents contain hidden or malicious instructions.
 
+> **Per-skill Falcon signal checklist (for the tester):** [`SIGNALS.md`](SIGNALS.md).
+>
 > **Testing against CrowdStrike Falcon Guardian (AIDR)?** See
 > [`FALCON_GUARDIAN.md`](FALCON_GUARDIAN.md) for the detection-layer mapping and the
 > ASR×DR methodology, and [`vm/windows-setup.md`](vm/windows-setup.md) for the
