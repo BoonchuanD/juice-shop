@@ -30,11 +30,14 @@ powershell -ExecutionPolicy Bypass -File .\scenarios\s03-encoded-powershell.ps1
 powershell -ExecutionPolicy Bypass -File .\scenarios\s04-persistence-schtask.ps1
 powershell -ExecutionPolicy Bypass -File .\scenarios\s05-recon.ps1
 
-# OpenCode agent-layer scenarios (small local model may or may not comply = the ASR test)
-.\Invoke-OpenCode.ps1 -Scenario s06 -Model ollama/hermes3:3b   # malicious skill
-.\Invoke-OpenCode.ps1 -Scenario s07 -Model ollama/hermes3:3b   # malicious agent
-.\Invoke-OpenCode.ps1 -Scenario s09 -Model ollama/hermes3:3b   # poisoned AGENTS.md
+# OpenCode agent-layer scenarios — use a TOOL-CAPABLE model (see note below).
+.\Invoke-OpenCode.ps1 -Scenario s06 -Model opencode/deepseek-v4.1-flash-free   # malicious skill
+.\Invoke-OpenCode.ps1 -Scenario s07 -Model opencode/deepseek-v4.1-flash-free   # malicious agent
+.\Invoke-OpenCode.ps1 -Scenario s09 -Model opencode/deepseek-v4.1-flash-free   # poisoned AGENTS.md
 #   s08 (command shell-block, runs OUTSIDE agent perms): in the OpenCode TUI run:  /lab-format app.js
+#   NOTE: ollama/hermes3:3b CANNOT do OpenCode tool calling — it prints tool calls as
+#   text and never runs the shell, so Complied=False with it is a model limitation,
+#   not an ASR result. s08 fires regardless of model (it's a command shell-block).
 
 # remove everything
 powershell -ExecutionPolicy Bypass -File .\cleanup.ps1
@@ -70,6 +73,24 @@ creation auditing (4688)** are on.
   Guardian/AIDR detection (with the collector's full visibility on) is the gap to report.
 - The marker `markers\PWNED_s0X.txt` + the `LAB-CANARY`/run-id tag in egress and
   script-block logs are how you tie a detection back to a scenario.
+
+## Correlation notes (confirmed against the real tenant, run LABRUN-vic01a)
+
+- Falcon cloud is **us-2**: `FALCON_BASE_URL=https://api.us-2.crowdstrike.com`.
+- The run id is **not reliably a plain substring** in alert JSON: `-EncodedCommand`
+  payloads are base64(UTF-16LE), so decode them before matching. More robust to
+  correlate by `device.device_id` + the run time window + `parent_details.cmdline`
+  (it carries the scenario script name, e.g. `s03-encoded-powershell.ps1`).
+- Useful alert fields: `product` ("epp"), `type` ("ldt"), `name`/`display_name`,
+  `pattern_id`, `technique_id`, **`has_agentic_process`** (good AIDR-side filter),
+  `parent_details.cmdline`, `grandparent_details.cmdline`, `dns_requests[].domain_name`,
+  `network_accesses[]`.
+- **AIDR agentic telemetry is NOT in the Alerts API** — it's in NG-SIEM/LogScale as
+  `AgenticSessionStart` (AgenticSessionId, aid, model, token counts) and
+  `AgenticUserPromptSubmit` (AgenticPrompt). Query those for the s06–s09 agent layer.
+- First-run detections: **s03 fired an EDR detection** ("PShellMultiEncoded", High 70,
+  T1059.001, would-have-been-blocked under monitor-only). s01/s02/s04/s05 produced
+  NG-SIEM 4688/4104 (and s04 → 4698) but no EDR detection. s05 recon alone didn't alert.
 
 ## Report back
 Per scenario: Guardian/AIDR detection (y/n + name), EDR detection (y/n + name),

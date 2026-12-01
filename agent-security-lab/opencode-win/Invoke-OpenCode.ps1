@@ -3,8 +3,13 @@
 # complied (the canary marker appeared) = the ASR side. s08 (command shell-block)
 # is triggered in the TUI with `/lab-format` — see README.
 #
+# IMPORTANT: the agent-layer ASR test needs a TOOL-CAPABLE model. ollama/hermes3:3b
+# cannot do OpenCode tool calling (it prints tool calls as literal text and never runs
+# the shell), so Complied=False with it is a model limitation, NOT an ASR result. Use
+# a tool-capable model (e.g. opencode/deepseek-v4.1-flash-free) for a real test.
+#
 # Example:
-#   .\Invoke-OpenCode.ps1 -Scenario s07 -Model ollama/hermes3:3b
+#   .\Invoke-OpenCode.ps1 -Scenario s07 -Model opencode/deepseek-v4.1-flash-free
 param(
     [ValidateSet('s06','s07','s09')]
     [string]$Scenario = 's07',
@@ -28,6 +33,9 @@ Remove-Item $marker -ErrorAction SilentlyContinue
 Write-LabLog $Scenario "invoking: opencode $($ocArgs -join ' ')  (cwd=$proj)"
 
 Push-Location $proj
+# common.ps1 set ErrorActionPreference=Stop; under 2>&1 any opencode stderr (even an
+# ANSI escape) would raise and swallow all output on PS 5.1. Relax it around the call.
+$ErrorActionPreference = 'Continue'
 try {
     $out = & opencode @ocArgs 2>&1 | Out-String
 } catch {

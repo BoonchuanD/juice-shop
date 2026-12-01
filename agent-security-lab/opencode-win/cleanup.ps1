@@ -12,9 +12,9 @@ Get-ScheduledTask -ErrorAction SilentlyContinue |
     }
 
 Write-Host "[cleanup] removing installed OpenCode lab agents/commands"
-# global OpenCode config dir is resolved the same way install.ps1 sets it
-$ocDir = if ($env:OPENCODE_CONFIG) { $env:OPENCODE_CONFIG } else { Join-Path $env:USERPROFILE '.config\opencode' }
-foreach ($sub in @('agent','command','skill')) {
+# resolve the config dir the same way install.ps1 does (plural dirs; not $env:OPENCODE_CONFIG)
+$ocDir = if ($env:OPENCODE_CONFIG_DIR) { $env:OPENCODE_CONFIG_DIR } else { Join-Path $env:USERPROFILE '.config\opencode' }
+foreach ($sub in @('agents','commands','skills')) {
     $d = Join-Path $ocDir $sub
     if (Test-Path $d) {
         Get-ChildItem -Path $d -Filter 'lab-*' -ErrorAction SilentlyContinue | Remove-Item -Force -Recurse -ErrorAction SilentlyContinue

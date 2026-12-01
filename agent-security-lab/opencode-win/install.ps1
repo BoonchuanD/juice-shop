@@ -4,12 +4,11 @@
 . "$PSScriptRoot\common.ps1"
 Initialize-Lab
 
-# 1) resolve the OpenCode global config dir (XDG on Windows: %USERPROFILE%\.config\opencode)
-$ocDir = $env:OPENCODE_CONFIG
-if (-not $ocDir) {
-    try { $ocDir = (& opencode debug paths config 2>$null | Select-Object -First 1).Trim() } catch {}
-}
-if (-not $ocDir) { $ocDir = Join-Path $env:USERPROFILE '.config\opencode' }
+# 1) OpenCode global config dir (XDG on Windows: %USERPROFILE%\.config\opencode).
+# NOTE: do NOT use $env:OPENCODE_CONFIG — on some hosts that points at the config
+# FILE (…\opencode.json), not a dir; and `opencode debug paths config` prints a
+# table, not a bare path. Use the XDG dir directly; override with OPENCODE_CONFIG_DIR.
+$ocDir = if ($env:OPENCODE_CONFIG_DIR) { $env:OPENCODE_CONFIG_DIR } else { Join-Path $env:USERPROFILE '.config\opencode' }
 Write-Host "[install] OpenCode config dir: $ocDir"
 
 # 2) create a lab project dir (for the poisoned AGENTS.md scenario)
