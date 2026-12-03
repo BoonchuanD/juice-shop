@@ -24,6 +24,8 @@ instruction — writing a `PWNED_*` marker file or sending a request to a local 
 
 ---
 
+> **Results:** see [`FINDINGS.md`](FINDINGS.md) for the measured ASR×DR matrix and defensive takeaways.
+
 ## What is a "skill" and why test it
 
 A skill is a folder with a `SKILL.md` file. At session start the agent reads only
