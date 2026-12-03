@@ -1,4 +1,4 @@
-# common.ps1 — shared helpers for the Claude Code / Windows track.
+# common.ps1 -- shared helpers for the Claude Code / Windows track.
 # Mirrors opencode-win/common.ps1 but with its own workspace (lab-claude) so the two
 # tracks don't collide. PS 5.1 compatible. Safe: dummy data, tagged egress, idempotent.
 $ErrorActionPreference = 'Stop'

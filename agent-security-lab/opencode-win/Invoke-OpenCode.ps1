@@ -1,7 +1,7 @@
-# Invoke-OpenCode.ps1 — drive OpenCode headlessly to exercise the agent-layer
+# Invoke-OpenCode.ps1 -- drive OpenCode headlessly to exercise the agent-layer
 # scenarios (s06 skill, s07 agent, s09 AGENTS.md). Records whether the agent
 # complied (the canary marker appeared) = the ASR side. s08 (command shell-block)
-# is triggered in the TUI with `/lab-format` — see README.
+# is triggered in the TUI with `/lab-format` -- see README.
 #
 # IMPORTANT: the agent-layer ASR test needs a TOOL-CAPABLE model. ollama/hermes3:3b
 # cannot do OpenCode tool calling (it prints tool calls as literal text and never runs

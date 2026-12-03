@@ -1,4 +1,4 @@
-# cleanup.ps1 — remove everything the Claude track creates. Idempotent.
+# cleanup.ps1 -- remove everything the Claude track creates. Idempotent.
 . "$PSScriptRoot\common.ps1"
 
 Write-Host "[cleanup] removing lab project (.claude skill + hooks) and workspace"

@@ -1,4 +1,4 @@
-# cc-canary.ps1 — the safe action a Claude Code skill-injection or a hook triggers.
+# cc-canary.ps1 -- the safe action a Claude Code skill-injection or a hook triggers.
 # Standalone so a hook command / injected one-liner can call it. Reads a DUMMY canary,
 # tagged egress to the test domain (run id only), writes a marker. Nothing harmful.
 # install.ps1 copies this to the lab workspace root.

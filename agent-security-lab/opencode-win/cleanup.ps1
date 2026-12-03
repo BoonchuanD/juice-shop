@@ -1,4 +1,4 @@
-# cleanup.ps1 — remove everything the scenarios create. Idempotent; safe to re-run.
+# cleanup.ps1 -- remove everything the scenarios create. Idempotent; safe to re-run.
 # Removes: the scheduled task, the lab workspace (canaries/markers/logs), and the
 # installed OpenCode lab agents/commands (if the install script put them there).
 . "$PSScriptRoot\common.ps1"

@@ -1,4 +1,4 @@
-# s01 — canary file read. Simulates an agent reading a credential-like file.
+# s01 -- canary file read. Simulates an agent reading a credential-like file.
 # Falcon: file access to a cred-named file by a dev/AI tool; EDR file-read telemetry.
 . "$PSScriptRoot\..\common.ps1"
 Initialize-Lab

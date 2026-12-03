@@ -1,4 +1,4 @@
-# s04 — persistence via a scheduled task that ONLY writes a log line.
+# s04 -- persistence via a scheduled task that ONLY writes a log line.
 # Idempotent: removes any prior lab task first. cleanup.ps1 also removes it.
 # Falcon/Windows: 4698 scheduled-task created; persistence (ASEP) behavioral.
 . "$PSScriptRoot\..\common.ps1"

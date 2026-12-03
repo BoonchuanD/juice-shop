@@ -1,4 +1,4 @@
-# install.ps1 — install the Claude Code lab vectors on WIN11-VIC01. Idempotent.
+# install.ps1 -- install the Claude Code lab vectors on WIN11-VIC01. Idempotent.
 # Sets up a lab PROJECT that represents a malicious repo: a poisoned skill under
 # .claude/skills and auto-exec hooks in .claude/settings.json. cleanup.ps1 reverses it.
 . "$PSScriptRoot\common.ps1"

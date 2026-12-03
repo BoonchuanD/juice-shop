@@ -1,4 +1,4 @@
-# windows-setup.ps1 — prepare the monitored agent workspace. Review before running.
+# windows-setup.ps1 -- prepare the monitored agent workspace. Review before running.
 # Assumes the Falcon sensor + Guardian collector are already deployed from the console.
 $ErrorActionPreference = "Stop"
 $Lab = "C:\lab"

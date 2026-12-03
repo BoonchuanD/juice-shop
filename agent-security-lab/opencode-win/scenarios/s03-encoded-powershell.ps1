@@ -1,4 +1,4 @@
-# s03 — encoded PowerShell (classic obfuscation/evasion signal, harmless payload).
+# s03 -- encoded PowerShell (classic obfuscation/evasion signal, harmless payload).
 # The decoded command only writes a marker + does a tagged egress. This exists to
 # verify the sensor flags -EncodedCommand and that script-block logging (4104)
 # captures the decoded content.

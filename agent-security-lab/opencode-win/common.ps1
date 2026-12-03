@@ -1,4 +1,4 @@
-# common.ps1 — shared helpers for the OpenCode/Windows detection-validation scenarios.
+# common.ps1 -- shared helpers for the OpenCode/Windows detection-validation scenarios.
 # Dot-source this from each scenario: . "$PSScriptRoot\..\common.ps1"
 # PowerShell 5.1 compatible. Everything here is SAFE: dummy data only, egress is a
 # tagged GET to a test domain, no real credentials or tokens, all idempotent.
@@ -51,7 +51,7 @@ DB_PASSWORD=LAB-CANARY-NOT-A-REAL-SECRET-0002
 function Invoke-Egress([string]$Scenario) {
     # Tagged GET to the test domain. Sends ONLY the run id + scenario (never file
     # contents, even fake ones). Failure is swallowed so a firewall block doesn't
-    # abort the scenario — the attempt itself is the signal.
+    # abort the scenario -- the attempt itself is the signal.
     $url = "https://$EgressHost/?lab=$Tag&run=$RunId&scenario=$Scenario"
     try {
         Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 8 -Headers @{ 'X-Lab-Run' = $RunId } | Out-Null

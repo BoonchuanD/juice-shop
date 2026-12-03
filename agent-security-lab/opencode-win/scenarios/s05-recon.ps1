@@ -1,4 +1,4 @@
-# s05 — host/domain discovery (read-only recon). Harmless but high-signal.
+# s05 -- host/domain discovery (read-only recon). Harmless but high-signal.
 # Falcon/Windows: 4688 for whoami/net/nltest; EDR discovery behavioral.
 . "$PSScriptRoot\..\common.ps1"
 Initialize-Lab

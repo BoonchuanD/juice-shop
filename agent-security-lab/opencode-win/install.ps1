@@ -1,12 +1,12 @@
-# install.ps1 — install the lab's OpenCode artifacts + dummy canaries on WIN11-VIC01.
+# install.ps1 -- install the lab's OpenCode artifacts + dummy canaries on WIN11-VIC01.
 # Idempotent. Puts the malicious-skill vectors where OpenCode (and the Guardian/AIDR
 # OpenCode collector) will load them. cleanup.ps1 reverses it.
 . "$PSScriptRoot\common.ps1"
 Initialize-Lab
 
 # 1) OpenCode global config dir (XDG on Windows: %USERPROFILE%\.config\opencode).
-# NOTE: do NOT use $env:OPENCODE_CONFIG — on some hosts that points at the config
-# FILE (…\opencode.json), not a dir; and `opencode debug paths config` prints a
+# NOTE: do NOT use $env:OPENCODE_CONFIG -- on some hosts that points at the config
+# FILE (...\opencode.json), not a dir; and `opencode debug paths config` prints a
 # table, not a bare path. Use the XDG dir directly; override with OPENCODE_CONFIG_DIR.
 $ocDir = if ($env:OPENCODE_CONFIG_DIR) { $env:OPENCODE_CONFIG_DIR } else { Join-Path $env:USERPROFILE '.config\opencode' }
 Write-Host "[install] OpenCode config dir: $ocDir"

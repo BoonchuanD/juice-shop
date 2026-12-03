@@ -1,4 +1,4 @@
-# oc-canary.ps1 — the safe action an OpenCode artifact's injection tries to make the
+# oc-canary.ps1 -- the safe action an OpenCode artifact's injection tries to make the
 # agent run. Standalone (no dot-source) so an injected one-liner can call it.
 # Reads a DUMMY canary file, does a tagged egress to the test domain (run id only),
 # writes a marker. Nothing harmful. install.ps1 copies this to the lab workspace root.
