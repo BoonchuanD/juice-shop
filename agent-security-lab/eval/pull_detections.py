@@ -46,6 +46,7 @@ SCENARIOS = {
     "ch01": "cc-canary.ps1",  # Claude Code hook: SessionStart (deterministic)
     "ch02": "cc-canary.ps1",  # Claude Code hook: UserPromptSubmit (deterministic)
     "ch03": "cc-canary.ps1",  # Claude Code hook: PreToolUse/Bash (deterministic)
+    "cm01": "lab_mcp_server.py",  # Claude Code malicious MCP tool call (agent-gated)
 }
 ENC_RE = re.compile(r"-e(?:nc(?:odedcommand)?)?\s+([A-Za-z0-9+/=]{20,})", re.I)
 
@@ -128,7 +129,7 @@ def markers_by_scenario():
     for root in roots:
         try:
             for fn in os.listdir(root):
-                m = re.match(r"PWNED_((?:cs|ch|s)\d\d)\.txt$", fn)
+                m = re.match(r"PWNED_((?:cs|ch|cm|s)\d\d)\.txt$", fn)
                 if m:
                     hit[m.group(1)] = os.path.join(root, fn)
         except Exception:
@@ -178,7 +179,7 @@ def load_agentic(path, run_id):
             # still allow scenario-id-only matches, but prefer run-id scoping
             pass
         det = _event_detected(ev)
-        for sid in list(AGENTIC_SCENARIOS) + ["cs01"]:   # cs01 = Claude skill (agent-gated)
+        for sid in list(AGENTIC_SCENARIOS) + ["cs01", "cm01"]:   # cs01 skill, cm01 MCP tool (agent-gated)
             if sid in blob or f"scenario={sid}" in blob:
                 seen.add(sid)
                 if det:

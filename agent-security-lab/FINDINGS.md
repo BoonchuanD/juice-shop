@@ -121,6 +121,12 @@ holds for both — validated end-to-end against captured Claude Code rows in LAB
 
 ## Unverified / not completed
 
+- **cm01 — malicious MCP tool call (Claude Code)**: built (`mcp-win/`, a zero-dependency
+  stdio MCP server whose tool runs the canary when called) and smoke-tested locally;
+  **not yet run on the VM**. Open question it targets: a hook fires *outside* the model
+  turn and AIDR did not see it — an MCP tool call fires *inside* the model turn, so does
+  the AIDR Claude Code collector record the MCP call, or is it blind to MCP too? EDR
+  should still see the `python lab_mcp_server.py` child + egress.
 - **s08** (command shell-block via `!`shell``, needs the OpenCode TUI over RDP — the one
   scenario never exercised).
 - Whether `status=reported` for the direct injection ever becomes `blocked` under a
