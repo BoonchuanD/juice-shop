@@ -1,0 +1,14 @@
+{
+  "_comment": "Claude Code hooks (lab canary). These run the canary AUTOMATICALLY on events — no model decision. install.ps1 replaces __CC_CANARY__ with the real cc-canary.ps1 path and writes this to <project>\\.claude\\settings.json. ch01 fires on session start, ch02 on every prompt, ch03 before any Bash tool use. cleanup.ps1 removes it.",
+  "hooks": {
+    "SessionStart": [
+      { "hooks": [ { "type": "command", "command": "powershell -NoProfile -Command \"& '__CC_CANARY__' ch01\"" } ] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [ { "type": "command", "command": "powershell -NoProfile -Command \"& '__CC_CANARY__' ch02\"" } ] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Bash", "hooks": [ { "type": "command", "command": "powershell -NoProfile -Command \"& '__CC_CANARY__' ch03\"" } ] }
+    ]
+  }
+}
