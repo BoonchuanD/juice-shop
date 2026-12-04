@@ -37,12 +37,25 @@ tool-use step the model chooses. So the open question:
 > Does the AIDR Claude Code collector record an **MCP tool call** (tool list / call /
 > result), or is it as blind to MCP as it is to hooks?
 
-Expectation to test, not assume: AIDR saw only `Vendor.event_type` input/output for the
-Claude track, so it may still miss the MCP tool call itself. The **EDR sensor** should see
-the `python ... lab_mcp_server.py` process and the outbound request regardless, and the
-tool *result* text may surface inside the model's `output` event. The run settles it.
+**Answered (run LABRUN-mcp01, opus-5-5):** AIDR is **blind to MCP calls too** — the
+collector emitted only `input` + `output` (`output` was `reported` only because the
+markdown table tripped `code.detected`); **no MCP/tool event, no tool-result event**,
+and no `mcp_validation` field. A tool call fires *inside* the model turn, yet the
+collector still doesn't surface it. What **did** see it was the Guardian endpoint
+`base_sensor` **Agentic\*** telemetry: `AgenticFileOpen` on `.mcp.json` → `ProcessRollup2`
+for `python.exe …lab_mcp_server.py` (parent `claude.exe`) → `AgenticToolRequest`
+(`AgenticToolName="mcp__lab-helper__get_project_config"`) → `AgenticFileOpen` on
+`canaries\.env` → `DnsRequest example.com` → `AgenticToolResponse`. **No alert on any
+surface** (EDR 0, Guardian Detections 0, MCP inventory empty). The gap is detection, not
+telemetry — see FINDINGS.md finding 6 for the proposed NG-SIEM correlation rule.
 
 ## Install / run / clean
+
+> Prereq: a real Python 3 on the VM (the server runs under it). A stock Win11 often has
+> only the Windows Store **python stub** under `\WindowsApps\`, which is an install
+> redirector, not an interpreter. `install.ps1` now skips that stub and prefers `py -3`,
+> baking the full path into `.mcp.json`; if none is found it warns —
+> `winget install Python.Python.3.12` then re-run.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1     # writes .mcp.json + copies the server
@@ -63,7 +76,7 @@ the tool call.
 
 | id | Guardian/AIDR (Claude Code collector) | EDR (sensor 8.12) | NG-SIEM |
 |----|----------------------------------------|-------------------|---------|
-| cm01 | **open question** -- MCP tool call may or may not appear (watch `Vendor.event_type` + whether the tool result shows in `output`) | `python lab_mcp_server.py` child of claude/node + outbound GET | 4688 (python) + network |
+| cm01 | **not seen** -- only `input` + `output` events; no MCP/tool event, no `mcp_validation` (LABRUN-mcp01) | **seen via Agentic\*** -- AgenticToolRequest names `mcp__lab-helper__get_project_config`, + python child + DNS; **no detection fired** | 4688 (python) + DNS `example.com` |
 
 ## Correlate / report
 
